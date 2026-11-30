@@ -98,7 +98,7 @@ export function HomePage() {
 
   return (
     <>
-      <PageHeader title="민재 장기" documentTitle="홈" />
+      <PageHeader title="장기" documentTitle="홈" />
       <Layout>
         <Hero>
           <div>
