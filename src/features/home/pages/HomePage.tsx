@@ -3,6 +3,7 @@ import { Play, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import styled from "styled-components";
 import { Card, EmptyState, PageHeader, Spinner } from "@/components";
+import { getErrorMessage } from "@/configs";
 import { APP_PATHS, playPath, replayPath } from "@/constants";
 import { LEVEL_LABELS, SIDE_LABELS, getHumanSide } from "@/domain/janggi";
 import { useGetGameList } from "@/features/game/api";
@@ -89,9 +90,23 @@ const RECENT_COUNT = 3;
 /** 홈 (/) - 새 대국, 이어하기, 최근 기록 */
 export function HomePage() {
   const navigate = useNavigate();
-  const { data: games, isPending } = useGetGameList();
+  const { data: games, isPending, isError, error, refetch } = useGetGameList();
 
   if (isPending) return <Spinner />;
+  if (isError) {
+    return (
+      <>
+        <PageHeader title="장기" documentTitle="홈" />
+        <Card>
+          <EmptyState
+            title="서버에 연결하지 못했어요"
+            description={getErrorMessage(error)}
+            action={<Button onClick={() => void refetch()}>다시 시도</Button>}
+          />
+        </Card>
+      </>
+    );
+  }
 
   const playing = games?.find((g) => g.status === "playing");
   const recent = (games ?? []).filter((g) => g.status === "finished").slice(0, RECENT_COUNT);

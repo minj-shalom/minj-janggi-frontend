@@ -1,5 +1,5 @@
 import { DEFAULT_TIME_CONTROL, FIRST_SIDE, opponentOf } from "./constants";
-import { applyMove, cloneBoard, hasGeneral } from "./moves";
+import { applyMove, cloneBoard } from "./moves";
 import { createInitialBoard } from "./setup";
 import type { Game, GameResult, Level, Move, PlayerInfo, SetupId, Side, SideClock, TimeControl } from "./types";
 
@@ -55,14 +55,11 @@ export function createGame(input: CreateGameInput): Game {
   };
 }
 
-const finish = (game: Game, result: GameResult, now: number): Game => ({
-  ...game,
-  status: "finished",
-  result,
-  updatedAt: now,
-});
+/** 대국을 끝냄 (결과는 서버가 규칙으로 판정해 알려주거나, 기권 · 시간패처럼 화면에서 정해져요) */
+export const finishGame = (game: Game, result: GameResult, now: number): Game =>
+  game.status === "playing" ? { ...game, status: "finished", result, updatedAt: now } : game;
 
-/** 수를 둠 (규칙 검증 없음 - 차례인 진영의 기물만 확인). 불가능하면 원래 상태 그대로 */
+/** 수를 둠 (한수쉼 포함). 합법인지는 서버가 판정하므로 여기서는 차례인 진영의 기물만 확인하고, 불가능하면 원래 상태 그대로 */
 export function playMove(game: Game, move: Move, now: number): Game {
   if (game.status !== "playing") return game;
   const applied = applyMove(game.board, move);
@@ -78,8 +75,6 @@ export function playMove(game: Game, move: Move, now: number): Game {
     clocks: { ...game.clocks, [game.turn]: { ...mover, periodMs: game.timeControl.byoyomiSeconds * 1000 } },
     updatedAt: now,
   };
-  // [임시] 규칙 단계 전까지는 상대 장을 잡으면 승리로 처리해요
-  if (!hasGeneral(next.board, next.turn)) return finish(next, { winner: game.turn, reason: "checkmate" }, now);
   return next;
 }
 
@@ -94,7 +89,7 @@ export function undoLastMove(game: Game, now: number): Game {
 
 /** 기권 */
 export const resign = (game: Game, side: Side, now: number): Game =>
-  game.status === "playing" ? finish(game, { winner: opponentOf(side), reason: "resign" }, now) : game;
+  finishGame(game, { winner: opponentOf(side), reason: "resign" }, now);
 
 /**
  * 한 쪽 시계를 경과 시간만큼 진행해요.
@@ -124,7 +119,11 @@ export function advanceClock(
     }
   }
 
-  return { clock: { mainMs, periodMs, periodsLeft }, timedOut: periodsLeft === 0 };
+  // 서버가 정수만 받아서 ms 는 반올림해요
+  return {
+    clock: { mainMs: Math.round(mainMs), periodMs: Math.round(periodMs), periodsLeft },
+    timedOut: periodsLeft === 0,
+  };
 }
 
 /** 시계 진행 - 초읽기를 모두 쓰면 시간패 */
@@ -132,7 +131,7 @@ export function tickClock(game: Game, deltaMs: number, now: number): Game {
   if (game.status !== "playing" || deltaMs <= 0) return game;
   const { clock, timedOut } = advanceClock(game.clocks[game.turn], deltaMs, game.timeControl.byoyomiSeconds * 1000);
   const next: Game = { ...game, clocks: { ...game.clocks, [game.turn]: clock }, updatedAt: now };
-  return timedOut ? finish(next, { winner: opponentOf(game.turn), reason: "timeout" }, now) : next;
+  return timedOut ? finishGame(next, { winner: opponentOf(game.turn), reason: "timeout" }, now) : next;
 }
 
 /** 저장소에서 읽은 값이 대국 데이터인지 가볍게 확인 */
@@ -154,11 +153,10 @@ export function isGame(value: unknown): value is Game {
 /** 사람이 두는 진영 */
 export const getHumanSide = (game: Game): Side => (game.players.cho.type === "human" ? "cho" : "han");
 
-export type Outcome = "win" | "lose" | "draw";
+export type Outcome = "win" | "lose";
 
 /** 사람 기준 결과 (끝나지 않았으면 null) */
 export function getOutcome(game: Game): Outcome | null {
   if (!game.result) return null;
-  if (game.result.winner === null) return "draw";
   return game.result.winner === getHumanSide(game) ? "win" : "lose";
 }

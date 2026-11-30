@@ -40,8 +40,15 @@ export const SETUP_LABELS: Record<SetupId, string> = {
   SMSM: "상마상마",
 };
 
-/** 시간 규칙 - 본시간 5분을 다 쓰면 30초 초읽기 3회 */
+/** 기본 시간 규칙 - 본시간 5분을 다 쓰면 30초 초읽기 3회 */
 export const DEFAULT_TIME_CONTROL: TimeControl = { mainSeconds: 5 * 60, byoyomiSeconds: 30, byoyomiPeriods: 3 };
+
+/** 새 대국에서 고를 수 있는 시간 값 (서버 허용 범위: 본시간 2시간 · 초읽기 10분 · 20회 이하) */
+export const TIME_CONTROL_CHOICES: Record<keyof TimeControl, readonly number[]> = {
+  mainSeconds: [5, 10, 15, 20, 30, 60].map((minutes) => minutes * 60),
+  byoyomiSeconds: [10, 20, 30, 40, 50, 60],
+  byoyomiPeriods: [1, 2, 3, 5, 7, 10],
+};
 
 export const PIECE_NAMES: Record<PieceKind, string> = {
   general: "장",
@@ -64,3 +71,21 @@ export const PIECE_GLYPHS: Record<"hanja" | "hangul", Record<Side, Record<PieceK
     han: { general: "한", chariot: "차", cannon: "포", horse: "마", elephant: "상", guard: "사", soldier: "병" },
   },
 };
+
+/** 기물별 점수 (초 · 한 같음). 장은 점수에 들어가지 않아요 */
+export const PIECE_POINTS: Record<PieceKind, number> = {
+  general: 0,
+  guard: 3,
+  elephant: 3,
+  horse: 5,
+  cannon: 7,
+  chariot: 13,
+  soldier: 2,
+};
+
+/** 한이 후공이라 처음부터 더 갖고 시작하는 점수 */
+export const HAN_KOMI = 1.5;
+/** 한 대국에서 둘 수 있는 최대 수(한수쉼 포함). 도달하면 점수로 승부해요 */
+export const GAME_MOVE_LIMIT = 200;
+/** 어느 한 쪽이 이 점수 이하가 되면 그 자리에서 끝내고 점수로 승부해요 */
+export const LOW_SCORE_LIMIT = 10;

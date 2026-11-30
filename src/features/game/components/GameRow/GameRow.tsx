@@ -4,11 +4,10 @@ import { LEVEL_LABELS, SIDE_LABELS, getHumanSide, getOutcome, type Game, type Ou
 import { ellipsis } from "@/styles";
 import { formatRelative } from "@/utils";
 
-const OUTCOME_LABEL: Record<Outcome, string> = { win: "승", lose: "패", draw: "무" };
+const OUTCOME_LABEL: Record<Outcome, string> = { win: "승", lose: "패" };
 const OUTCOME_COLOR: Record<Outcome, string> = {
   win: "var(--success)",
   lose: "var(--danger)",
-  draw: "var(--text-faint)",
 };
 
 const Root = styled.div`

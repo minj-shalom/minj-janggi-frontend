@@ -1,5 +1,5 @@
 import { memo } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { BOARD_FILES, BOARD_RANKS, type Board as BoardData, type Move, type Point, type Side } from "@/domain/janggi";
 import type { BoardTheme, PieceStyle } from "@/features/settings/store";
 import { PieceShape } from "../Piece";
@@ -54,6 +54,18 @@ const Svg = styled.svg`
   touch-action: manipulation;
 `;
 
+const pulse = keyframes`
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+`;
+
+/** 장군을 당한 장 뒤에서 붉게 깜빡이는 표시 */
+const CheckHalo = styled.circle`
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ${pulse} 1.1s ease-in-out infinite;
+`;
+
 const HitArea = styled.circle`
   fill: transparent;
   cursor: pointer;
@@ -72,6 +84,10 @@ export interface BoardProps {
   showHints: boolean;
   /** false 면 칸을 눌러도 반응하지 않아요 (복기 · 종료 후) */
   interactive: boolean;
+  /** 장군을 당한 장의 칸 (붉게 표시) */
+  checkAt?: Point | null;
+  /** 장군일 때 장을 지키는(멍군) 수를 둘 수 있는 기물의 칸 (초록 테두리로 표시) */
+  movable?: Point[];
   onPointClick?: (point: Point) => void;
 }
 
@@ -86,6 +102,8 @@ export const Board = memo(function Board({
   boardTheme,
   showHints,
   interactive,
+  checkAt,
+  movable,
   onPointClick,
 }: BoardProps) {
   const palette = THEMES[boardTheme];
@@ -158,6 +176,14 @@ export const Board = memo(function Board({
           </g>
         )}
 
+        {/* 장군을 당한 장 (기물 뒤에서 붉게 깜빡임) */}
+        {checkAt && (
+          <g style={{ pointerEvents: "none" }}>
+            <CheckHalo cx={x(checkAt.file)} cy={y(checkAt.rank)} r={38} fill="rgba(200, 56, 45, 0.35)" />
+            <circle cx={x(checkAt.file)} cy={y(checkAt.rank)} r={34} fill="none" stroke="#c8382d" strokeWidth={4} />
+          </g>
+        )}
+
         {/* 기물 */}
         <g style={{ pointerEvents: "none" }}>
           {board.map((row, rank) =>
@@ -170,6 +196,24 @@ export const Board = memo(function Board({
             ),
           )}
         </g>
+
+        {/* 장군일 때 멍군을 둘 수 있는 기물 */}
+        {movable && movable.length > 0 && (
+          <g style={{ pointerEvents: "none" }}>
+            {movable.map((p) => (
+              <circle
+                key={`m${p.file}-${p.rank}`}
+                cx={x(p.file)}
+                cy={y(p.rank)}
+                r={32}
+                fill="none"
+                stroke="#2f8a57"
+                strokeWidth={3.5}
+                strokeDasharray="7 5"
+              />
+            ))}
+          </g>
+        )}
 
         {/* 선택 · 이동 가능 위치 */}
         <g style={{ pointerEvents: "none" }}>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import styled from "styled-components";
-import { PIECE_NAMES, SIDE_LABELS, type MoveRecord, type Point } from "@/domain/janggi";
+import { PIECE_NAMES, SIDE_LABELS, isPassMove, type MoveRecord, type Point } from "@/domain/janggi";
 import type { PieceStyle } from "@/features/settings/store";
 import { PieceIcon } from "../Piece";
 
@@ -66,13 +66,24 @@ export function MoveList({ moves, pieceStyle }: MoveListProps) {
         <Row key={i} $last={i === moves.length - 1} ref={i === moves.length - 1 ? endRef : undefined}>
           <No>{i + 1}</No>
           <PieceIcon piece={move.piece} pieceStyle={pieceStyle} size={22} />
-          <span>
-            <Side $side={move.piece.side}>{SIDE_LABELS[move.piece.side]}</Side> {PIECE_NAMES[move.piece.kind]}
-            {move.captured && ` × ${PIECE_NAMES[move.captured.kind]}`}
-          </span>
-          <Coord>
-            {coord(move.from)} → {coord(move.to)}
-          </Coord>
+          {isPassMove(move) ? (
+            <>
+              <span>
+                <Side $side={move.piece.side}>{SIDE_LABELS[move.piece.side]}</Side> 한수쉼
+              </span>
+              <Coord>쉼</Coord>
+            </>
+          ) : (
+            <>
+              <span>
+                <Side $side={move.piece.side}>{SIDE_LABELS[move.piece.side]}</Side> {PIECE_NAMES[move.piece.kind]}
+                {move.captured && ` × ${PIECE_NAMES[move.captured.kind]}`}
+              </span>
+              <Coord>
+                {coord(move.from)} → {coord(move.to)}
+              </Coord>
+            </>
+          )}
         </Row>
       ))}
     </List>

@@ -12,7 +12,8 @@ const Grid = styled.div<{ $columns: number }>`
   }
 `;
 
-const Option = styled.button<{ $selected: boolean }>`
+const Option = styled.button<{ $selected: boolean; $wide?: boolean }>`
+  grid-column: ${({ $wide }) => ($wide ? "1 / -1" : "auto")};
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -56,6 +57,8 @@ export interface OptionItem<T extends string | number> {
   image?: ReactNode;
   label: ReactNode;
   description?: ReactNode;
+  /** 한 줄을 통째로 쓰는 항목 (선택) */
+  wide?: boolean;
 }
 
 interface OptionGroupProps<T extends string | number> {
@@ -76,6 +79,7 @@ export function OptionGroup<T extends string | number>({ value, options, columns
           role="radio"
           aria-checked={option.value === value}
           $selected={option.value === value}
+          $wide={option.wide}
           onClick={() => onChange(option.value)}
         >
           {option.image && <Image>{option.image}</Image>}

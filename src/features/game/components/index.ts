@@ -1,4 +1,5 @@
 export * from "./Board";
+export * from "./CheckAlert";
 export * from "./GameMenuModal";
 export * from "./GameRow";
 export * from "./MoveList";
@@ -7,3 +8,4 @@ export * from "./Piece";
 export * from "./PlayerBar";
 export * from "./ResultModal";
 export * from "./SetupPreview";
+export * from "./TimeControlPicker";

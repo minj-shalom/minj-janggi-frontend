@@ -1,6 +1,14 @@
-import { Bot, User } from "lucide-react";
+import { Bot, Loader, User } from "lucide-react";
 import styled, { css } from "styled-components";
-import { LEVEL_LABELS, SIDE_LABELS, type Game, type Piece, type PlayerInfo } from "@/domain/janggi";
+import {
+  LEVEL_LABELS,
+  LOW_SCORE_LIMIT,
+  SIDE_LABELS,
+  formatScore,
+  type Game,
+  type Piece,
+  type PlayerInfo,
+} from "@/domain/janggi";
 import type { PieceStyle } from "@/features/settings/store";
 import { cardSurface, ellipsis } from "@/styles";
 import { formatClock } from "@/utils";
@@ -57,6 +65,48 @@ const Name = styled.div`
   }
 `;
 
+/** 내 점수 · 상대 점수 (앞서면 초록, 10점에 가까워지면 빨강) */
+const Points = styled.div<{ $tone: "lead" | "behind" | "danger" }>`
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  line-height: 1.15;
+  color: ${({ $tone }) =>
+    $tone === "danger" ? "var(--danger)" : $tone === "lead" ? "var(--success)" : "var(--text-mid)"};
+
+  strong {
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+`;
+
+const Thinking = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-strong);
+
+  svg {
+    color: var(--accent-strong);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+`;
+
 const Captured = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -92,7 +142,7 @@ const Time = styled.div`
   font-variant-numeric: tabular-nums;
 `;
 
-/** 남은 초읽기 횟수 (채워진 점이 남은 횟수) */
+/** 남은 초읽기 횟수 (채워진 점이 남은 횟수, 횟수가 많으면 숫자) */
 const Periods = styled.div`
   display: flex;
   align-items: center;
@@ -101,6 +151,9 @@ const Periods = styled.div`
   font-weight: 600;
   color: var(--text-muted);
 `;
+
+/** 점으로 보여줄 수 있는 최대 초읽기 횟수 - 이보다 많으면 시계 칸이 넓어져서 숫자로 보여줘요 */
+const MAX_PERIOD_DOTS = 5;
 
 const Dot = styled.span<{ $on: boolean }>`
   width: 7px;
@@ -115,15 +168,22 @@ interface PlayerBarProps {
   player: PlayerInfo;
   captured: Piece[];
   pieceStyle: PieceStyle;
+  /** 이 대국자의 점수 (한은 덤 1.5 포함) */
+  score: number;
+  /** 상대 점수 (앞서는지 비교용) */
+  opponentScore: number;
+  /** 엔진이 수를 계산하는 중 */
+  thinking?: boolean;
 }
 
 /** 대국자 정보 (이름 · 진영 · 잡은 기물 · 시계) */
-export function PlayerBar({ game, player, captured, pieceStyle }: PlayerBarProps) {
+export function PlayerBar({ game, player, captured, pieceStyle, score, opponentScore, thinking }: PlayerBarProps) {
   const active = game.status === "playing" && game.turn === player.side;
   const clock = game.clocks[player.side];
   const inByoyomi = clock.mainMs === 0;
   const tone = inByoyomi ? (clock.periodMs <= 10_000 ? "danger" : "byoyomi") : "normal";
   const isEngine = player.type === "engine";
+  const scoreTone = score <= LOW_SCORE_LIMIT + 5 ? "danger" : score > opponentScore ? "lead" : "behind";
 
   return (
     <Root $active={active}>
@@ -132,6 +192,12 @@ export function PlayerBar({ game, player, captured, pieceStyle }: PlayerBarProps
         <Name>
           {isEngine ? <Bot size={15} /> : <User size={15} />}
           <span>{isEngine ? `${player.name} · ${LEVEL_LABELS[game.level]}` : player.name}</span>
+          {thinking && (
+            <Thinking>
+              <Loader size={12} />
+              생각 중
+            </Thinking>
+          )}
         </Name>
         <Captured>
           {captured.map((piece, i) => (
@@ -139,13 +205,21 @@ export function PlayerBar({ game, player, captured, pieceStyle }: PlayerBarProps
           ))}
         </Captured>
       </Info>
+      <Points $tone={scoreTone} aria-label={`${SIDE_LABELS[player.side]} 점수 ${formatScore(score)}점`}>
+        <strong>{formatScore(score)}</strong>
+        <span>점</span>
+      </Points>
       <Clock $active={active} $tone={tone}>
         <Time>{formatClock(inByoyomi ? clock.periodMs : clock.mainMs)}</Time>
         <Periods aria-label={`초읽기 ${clock.periodsLeft}회 남음`}>
           초읽기
-          {Array.from({ length: game.timeControl.byoyomiPeriods }, (_, n) => (
-            <Dot key={n} $on={n < clock.periodsLeft} />
-          ))}
+          {game.timeControl.byoyomiPeriods > MAX_PERIOD_DOTS ? (
+            <span>{clock.periodsLeft}회</span>
+          ) : (
+            Array.from({ length: game.timeControl.byoyomiPeriods }, (_, n) => (
+              <Dot key={n} $on={n < clock.periodsLeft} />
+            ))
+          )}
         </Periods>
       </Clock>
     </Root>

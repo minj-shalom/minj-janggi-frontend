@@ -2,7 +2,7 @@ import type { Game } from "@/domain/janggi";
 
 /**
  * 대국 저장소 인터페이스.
- * 지금은 localStorage 구현이고, 나중에 서버 API 구현으로 교체할 수 있어요.
+ * 지금은 서버 API 구현이에요. 다른 구현으로 바꿔 끼울 수 있어요.
  */
 export interface GameRepository {
   saveGame(game: Game): Promise<void>;

@@ -53,13 +53,27 @@ export interface PlayerInfo {
 
 export type GameStatus = "playing" | "finished";
 
-export type ResultReason = "checkmate" | "resign" | "timeout" | "draw";
+/**
+ * 대국이 끝난 이유 (무승부는 없어요)
+ * - checkmate: 외통 / resign: 기권 / timeout: 시간패
+ * - score: 점수로 승부 (어느 한 쪽이 10점 이하 · 200수 도달)
+ * - pass: 점수가 뒤진 채 한수쉼을 해서 패배
+ */
+export type ResultReason = "checkmate" | "resign" | "timeout" | "score" | "pass";
 
 export interface GameResult {
-  /** 무승부는 null */
-  winner: Side | null;
+  winner: Side;
   reason: ResultReason;
 }
+
+/** 점수 (처음 초 72 · 한 73.5, 남은 기물 점수 합이고 기물을 잃을 때마다 깎여요) */
+export interface Scores {
+  cho: number;
+  han: number;
+}
+
+/** 규칙으로 끝난 국면의 세부 이유 (서버가 알려줘요) */
+export type EndDetail = "checkmate" | "pass_behind" | "low_score" | "move_limit";
 
 /** 시간 규칙: 본시간을 다 쓰면 초읽기 시간이 정해진 횟수만큼 주어져요 */
 export interface TimeControl {

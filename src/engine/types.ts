@@ -1,10 +1,20 @@
-import type { Level, Move, Position } from "@/domain/janggi";
+import type { Board, Level, Move, Side } from "@/domain/janggi";
+
+/** 엔진에 넘기는 국면 (보드와 차례에 더해, 한수쉼 · 200수 규칙 판정에 필요한 정보) */
+export interface EnginePosition {
+  board: Board;
+  turn: Side;
+  /** 지금까지 둔 수 (한수쉼 포함) */
+  moveCount: number;
+  /** 직전 수가 한수쉼이었는지 */
+  lastMovePassed: boolean;
+}
 
 /**
  * 장기 엔진 인터페이스.
- * 나중에 Web Worker 에서 도는 직접 만든 엔진이나 외부 엔진으로 구현체만 바꿔 끼울 수 있어요.
+ * 지금은 서버(minj-janggi-backend)의 엔진을 호출하고, 다른 구현으로 바꿔 끼울 수 있어요.
  */
 export interface Engine {
-  /** 주어진 국면에서 차례인 쪽의 최선의 수 */
-  getBestMove(position: Position, level: Level): Promise<Move>;
+  /** 주어진 국면에서 차례인 쪽의 수. 한수쉼이면 from 과 to 가 같아요 */
+  getBestMove(position: EnginePosition, level: Level): Promise<Move>;
 }
