@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react";
+import { Popconfirm } from "antd";
+import { ChevronRight, Trash2 } from "lucide-react";
 import styled from "styled-components";
 import { LEVEL_LABELS, SIDE_LABELS, getHumanSide, getOutcome, type Game, type Outcome } from "@/domain/janggi";
 import { ellipsis } from "@/styles";
@@ -50,13 +51,30 @@ const Text = styled.div`
   }
 `;
 
+const DeleteButton = styled.button`
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--text-faint);
+
+  &:hover {
+    color: var(--danger);
+    background: var(--bg-subtle);
+  }
+`;
+
 interface GameRowProps {
   game: Game;
   onClick: () => void;
+  /** 주면 삭제 버튼이 보여요 */
+  onDelete?: () => void;
 }
 
 /** 대국 한 줄 요약 (최근 기록 · 기록 목록) */
-export function GameRow({ game, onClick }: GameRowProps) {
+export function GameRow({ game, onClick, onDelete }: GameRowProps) {
   const outcome = getOutcome(game);
   const side = getHumanSide(game);
 
@@ -73,6 +91,19 @@ export function GameRow({ game, onClick }: GameRowProps) {
           {game.moves.length}수 · {formatRelative(game.updatedAt)}
         </span>
       </Text>
+      {onDelete && (
+        <Popconfirm
+          title="이 대국을 삭제할까요?"
+          okText="삭제"
+          cancelText="취소"
+          okButtonProps={{ danger: true }}
+          onConfirm={onDelete}
+        >
+          <DeleteButton type="button" aria-label="대국 삭제" onClick={(e) => e.stopPropagation()}>
+            <Trash2 size={16} />
+          </DeleteButton>
+        </Popconfirm>
+      )}
       <ChevronRight size={18} color="var(--text-faint)" />
     </Root>
   );

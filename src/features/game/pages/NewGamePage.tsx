@@ -24,6 +24,7 @@ import {
 import { useSettings } from "@/features/settings/store";
 import { useSaveGame } from "../api";
 import { PieceIcon, OptionGroup, SetupPreview, TimeControlPicker } from "../components";
+import { createUuid } from "@/utils";
 
 const Form = styled.div`
   display: flex;
@@ -85,7 +86,7 @@ export function NewGamePage() {
   const { mutateAsync: saveGame, isPending } = useSaveGame();
   const [level, setLevel] = useState<Level>("beginner");
   const [side, setSide] = useState<Side>("cho");
-  const [setup, setSetup] = useState<SetupId>("MSSM");
+  const [setup, setSetup] = useState<SetupId>("MSMS");
   const [opponentSetup, setOpponentSetup] = useState<OpponentSetupChoice>("random");
   const opponentSide = opponentOf(side);
   const [timeControl, setTimeControl] = useState<TimeControl>(DEFAULT_TIME_CONTROL);
@@ -95,7 +96,7 @@ export function NewGamePage() {
 
   const start = async () => {
     const game = createGame({
-      id: crypto.randomUUID(),
+      id: createUuid(),
       now: Date.now(),
       level,
       mySide: side,
@@ -120,7 +121,7 @@ export function NewGamePage() {
         <Card title="난이도">
           <OptionGroup
             value={level}
-            columns={4}
+            columns={LEVELS.length}
             onChange={setLevel}
             options={LEVELS.map((l) => ({ value: l.id, label: l.label, description: l.description }))}
           />

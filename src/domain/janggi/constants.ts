@@ -15,6 +15,7 @@ export const LEVELS: { id: Level; label: string; description: string }[] = [
   { id: "novice", label: "초급", description: "기본 규칙을 아는 분" },
   { id: "intermediate", label: "중급", description: "수읽기를 즐기는 분" },
   { id: "advanced", label: "상급", description: "도전적인 대국을 원하는 분" },
+  { id: "master", label: "최상", description: "상급도 쉬운 분" },
 ];
 
 export const LEVEL_LABELS: Record<Level, string> = {
@@ -22,15 +23,16 @@ export const LEVEL_LABELS: Record<Level, string> = {
   novice: "초급",
   intermediate: "중급",
   advanced: "상급",
+  master: "최상",
 };
 
-/** 상차림 4종 - pattern 은 자기 기준 왼쪽부터 1·2·6·7번 줄에 놓이는 기물 */
+/** 상차림 4종 (화면에 2열로 보이는 순서) - pattern 은 자기 기준 왼쪽부터 1·2·6·7번 줄에 놓이는 기물 */
 export const SETUPS: { id: SetupId; label: string; pattern: readonly [PieceKind, PieceKind, PieceKind, PieceKind] }[] =
   [
-    { id: "MSSM", label: "마상상마", pattern: ["horse", "elephant", "elephant", "horse"] },
     { id: "MSMS", label: "마상마상", pattern: ["horse", "elephant", "horse", "elephant"] },
-    { id: "SMMS", label: "상마마상", pattern: ["elephant", "horse", "horse", "elephant"] },
     { id: "SMSM", label: "상마상마", pattern: ["elephant", "horse", "elephant", "horse"] },
+    { id: "MSSM", label: "마상상마", pattern: ["horse", "elephant", "elephant", "horse"] },
+    { id: "SMMS", label: "상마마상", pattern: ["elephant", "horse", "horse", "elephant"] },
   ];
 
 export const SETUP_LABELS: Record<SetupId, string> = {

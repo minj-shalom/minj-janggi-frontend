@@ -10,7 +10,7 @@ const List = styled.ol`
   margin: 0 -8px;
 `;
 
-const Row = styled.li<{ $last: boolean }>`
+const Row = styled.li<{ $last: boolean; $clickable: boolean }>`
   display: grid;
   grid-template-columns: 28px 22px 1fr auto;
   align-items: center;
@@ -19,6 +19,7 @@ const Row = styled.li<{ $last: boolean }>`
   border-radius: var(--radius-sm);
   font-size: 14px;
   background: ${({ $last }) => ($last ? "var(--accent-soft)" : "transparent")};
+  cursor: ${({ $clickable }) => ($clickable ? "pointer" : "default")};
 `;
 
 const No = styled.span`
@@ -48,22 +49,32 @@ const coord = ({ file, rank }: Point) => `${file + 1},${10 - rank}`;
 interface MoveListProps {
   moves: MoveRecord[];
   pieceStyle: PieceStyle;
+  /** 강조할 수 (몇 번째 수까지 보고 있는지, 기본은 마지막) - 복기에서 써요 */
+  current?: number;
+  /** 주면 수를 눌러 그 수까지로 이동해요 (step = 그 수의 번호) */
+  onSelect?: (step: number) => void;
 }
 
 /** 수순 목록 */
-export function MoveList({ moves, pieceStyle }: MoveListProps) {
-  const endRef = useRef<HTMLLIElement>(null);
+export function MoveList({ moves, pieceStyle, current = moves.length, onSelect }: MoveListProps) {
+  const currentRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "nearest" });
-  }, [moves.length]);
+    currentRef.current?.scrollIntoView({ block: "nearest" });
+  }, [current, moves.length]);
 
   if (moves.length === 0) return <Empty>아직 둔 수가 없어요</Empty>;
 
   return (
     <List>
       {moves.map((move, i) => (
-        <Row key={i} $last={i === moves.length - 1} ref={i === moves.length - 1 ? endRef : undefined}>
+        <Row
+          key={i}
+          $last={i === current - 1}
+          $clickable={!!onSelect}
+          ref={i === current - 1 ? currentRef : undefined}
+          onClick={onSelect ? () => onSelect(i + 1) : undefined}
+        >
           <No>{i + 1}</No>
           <PieceIcon piece={move.piece} pieceStyle={pieceStyle} size={22} />
           {isPassMove(move) ? (

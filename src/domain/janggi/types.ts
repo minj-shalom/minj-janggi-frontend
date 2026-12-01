@@ -38,7 +38,7 @@ export interface MoveRecord extends Move {
 }
 
 /** 난이도 */
-export type Level = "beginner" | "novice" | "intermediate" | "advanced";
+export type Level = "beginner" | "novice" | "intermediate" | "advanced" | "master";
 
 /** 상차림: M = 마, S = 상. 자기 기준 왼쪽부터 (1·2·6·7번 줄) */
 export type SetupId = "MSSM" | "MSMS" | "SMMS" | "SMSM";

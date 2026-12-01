@@ -12,6 +12,7 @@ import { media } from "@/styles";
 import { useGetGame, useSaveGame } from "../api";
 import { Board, CheckFlash, CheckNotice, GameMenuModal, MoveList, PlayerBar, ResultModal } from "../components";
 import { useGameSession } from "../hooks";
+import { createUuid } from "@/utils";
 
 const Page = styled.div`
   display: flex;
@@ -134,7 +135,7 @@ function PlayScreen({ initialGame }: PlayScreenProps) {
   /** 같은 설정으로 새 대국 (양쪽 상차림도 그대로) */
   const rematch = async () => {
     const next = createGame({
-      id: crypto.randomUUID(),
+      id: createUuid(),
       now: Date.now(),
       level: game.level,
       mySide,
