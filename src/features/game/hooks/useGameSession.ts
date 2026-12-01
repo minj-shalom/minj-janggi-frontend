@@ -149,6 +149,10 @@ export function useGameSession(initialGame: Game) {
           turn: engineSide,
           moveCount: movesCount,
           lastMovePassed: lastMovePassed(current.moves),
+          history: {
+            initialBoard: current.initialBoard,
+            moves: current.moves.map(({ from, to }) => ({ from, to })),
+          },
         },
         current.level,
       )

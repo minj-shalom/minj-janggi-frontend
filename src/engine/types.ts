@@ -8,6 +8,8 @@ export interface EnginePosition {
   moveCount: number;
   /** 직전 수가 한수쉼이었는지 */
   lastMovePassed: boolean;
+  /** 처음 보드와 지금까지의 수순 (같은 국면 반복 제한 판정용) */
+  history: { initialBoard: Board; moves: Move[] };
 }
 
 /**
