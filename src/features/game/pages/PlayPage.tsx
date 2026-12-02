@@ -132,6 +132,17 @@ function PlayScreen({ initialGame }: PlayScreenProps) {
     });
   };
 
+  /** 복기는 서버에 저장된 대국을 보여주므로, 끝난 대국이 저장된 것을 확인하고 이동해요 (저장 실패 시 이동하지 않고 알려줘요) */
+  const goReplay = async () => {
+    try {
+      await saveGame(game);
+    } catch {
+      // 오류 안내는 저장 훅이 이미 보여줘요
+      return;
+    }
+    navigate(replayPath(game.id));
+  };
+
   /** 같은 설정으로 새 대국 (양쪽 상차림도 그대로) */
   const rematch = async () => {
     const next = createGame({
@@ -248,7 +259,7 @@ function PlayScreen({ initialGame }: PlayScreenProps) {
         game={game}
         open={finished && !resultDismissed}
         onClose={() => setResultDismissed(true)}
-        onReplay={() => navigate(replayPath(game.id))}
+        onReplay={goReplay}
         onRematch={rematch}
         onHome={() => navigate(APP_PATHS.home)}
       />

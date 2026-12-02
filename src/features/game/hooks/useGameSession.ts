@@ -1,5 +1,5 @@
 import { App } from "antd";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getErrorMessage } from "@/configs";
 import {
   findGeneral,
@@ -92,7 +92,8 @@ export function useGameSession(initialGame: Game) {
   const savable = !playing || (!!positionInfo && !positionInfo.end);
   const gameRef = useRef(game);
   const savableRef = useRef(savable);
-  useEffect(() => {
+  // 레이아웃 단계에서 갱신해야 아래 저장 effect 의 정리(cleanup)가 방금 바뀐 상태(예: 기권)를 봐요
+  useLayoutEffect(() => {
     gameRef.current = game;
     savableRef.current = savable;
   });

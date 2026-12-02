@@ -38,7 +38,7 @@ export const getPositionInfo = async (game: Game): Promise<PositionInfo> => {
     turn: game.turn,
     moveCount: game.moves.length,
     lastMovePassed: lastMovePassed(game.moves),
-    // 같은 국면을 3번 넘게 만드는 수를 막는 규칙 판정에 필요해요
+    // 같은 국면을 4번째로 만드는 수를 막는 규칙 판정에 필요해요
     history: { initialBoard: game.initialBoard, moves: game.moves.map(({ from, to }) => ({ from, to })) },
   });
   return response.data.data;

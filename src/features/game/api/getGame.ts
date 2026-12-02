@@ -15,7 +15,10 @@ export const getGameQueryOptions = (id: string) => {
 };
 
 export function useGetGame(id: string) {
-  return useQuery({
+  const query = useQuery({
     ...getGameQueryOptions(id),
   });
+  // 화면을 옮길 때 캐시에 남아 있던 옛 대국(예: 기권 전의 "진행 중" 상태)이 먼저 보이면, 복기 화면이 대국 화면으로 되돌아가고
+  // 그 옛 상태가 다시 저장돼요. 이 화면에서 서버에 새로 받기 전까지는 불러오는 중으로 취급해요.
+  return { ...query, isPending: query.isPending || !query.isFetchedAfterMount };
 }
