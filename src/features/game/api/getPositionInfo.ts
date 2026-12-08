@@ -38,7 +38,7 @@ export const getPositionInfo = async (game: Game): Promise<PositionInfo> => {
     turn: game.turn,
     moveCount: game.moves.length,
     lastMovePassed: lastMovePassed(game.moves),
-    // 같은 국면을 4번째로 만드는 수를 막는 규칙 판정에 필요해요
+    // 반복 수 · 왕복수를 막는 규칙 판정에 필요해요
     history: { initialBoard: game.initialBoard, moves: game.moves.map(({ from, to }) => ({ from, to })) },
   });
   return response.data.data;
@@ -52,7 +52,7 @@ export const getPositionInfoQueryOptions = (game: Game) => {
       game.turn,
       game.moves.length,
       lastMovePassed(game.moves),
-      // 같은 국면 반복 제한은 수순에 따라 달라져요
+      // 반복 수 · 왕복수 제한은 수순에 따라 달라져요
       game.moves.map(({ from, to }) => `${from.file}${from.rank}${to.file}${to.rank}`).join(","),
     ],
     queryFn: () => getPositionInfo(game),
