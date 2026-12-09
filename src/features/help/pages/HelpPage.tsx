@@ -165,8 +165,9 @@ export function HelpPage() {
                 처음엔 초 72점, 한은 후공 덤 {HAN_KOMI}점을 더해 73.5점으로 시작해요. 기물을 잃으면 그만큼 깎여요.
               </li>
               <li>
-                한쪽이 <strong>{LOW_SCORE_LIMIT}점 이하</strong>가 되거나 <strong>{GAME_MOVE_LIMIT}수</strong>에 이르면
-                그 자리에서 대국을 끝내고 점수가 높은 쪽이 이겨요.
+                기물을 잡혀 한쪽이 <strong>{LOW_SCORE_LIMIT}점 이하</strong>가 되면, 그 쪽이 한 수 더 두고 점수가 높은 쪽이
+                이겨요. 그 수가 상대의 기물을 잡으면 상대도 한 수 더 둔 뒤에 가려요. <strong>{GAME_MOVE_LIMIT}수</strong>에
+                이르면 그 자리에서 점수로 가려요.
               </li>
               <li>
                 내 점수가 상대보다 낮은 채로 <strong>한수쉼</strong>을 하면 그 자리에서 패배해요.

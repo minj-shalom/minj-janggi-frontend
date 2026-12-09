@@ -107,7 +107,7 @@ function describeReason(game: Game, outcome: Outcome): string {
       return win ? "상대가 점수가 뒤진 채 한수쉼을 했어요" : "점수가 뒤진 채 한수쉼을 해서 패배했어요";
     case "score": {
       const detail = getScoreEndDetail(game);
-      const cause = detail === "low_score" ? "한 쪽 점수가 10점 이하가 되어" : "200수에 도달해";
+      const cause = detail === "low_score" ? "한 쪽 점수가 10점 이하가 된 뒤 한 수씩 더 두고" : "200수에 도달해";
       return `${cause} 점수로 승부를 가렸어요`;
     }
     default:

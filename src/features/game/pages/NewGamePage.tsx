@@ -215,7 +215,7 @@ export function NewGamePage() {
               {PIECE_POINTS.horse} · 포 {PIECE_POINTS.cannon} · 차 {PIECE_POINTS.chariot}점 (초 · 한 같아요)
             </li>
             <li>
-              어느 한 쪽이 <b>{LOW_SCORE_LIMIT}점 이하</b>가 되면 그 자리에서 끝내고 점수로 승부해요
+              어느 한 쪽이 <b>{LOW_SCORE_LIMIT}점 이하</b>가 되면 그 쪽이 한 수 더 두고 점수로 승부해요. 그 수가 상대의 기물을 잡으면 상대도 한 수 더 둬요
             </li>
             <li>
               최대 <b>{GAME_MOVE_LIMIT}수</b>까지 둘 수 있고, 도달하면 점수로 승부해요
